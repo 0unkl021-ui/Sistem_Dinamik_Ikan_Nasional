@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validasi Model | FishDynamics</title>
+
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #080f1e;
+            color: #e5edf8;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 28px 18px;
+            background: #0d1729;
+            border-right: 1px solid #1d2b42;
+            overflow-y: auto;
+        }
+
+        .brand {
+            font-size: 21px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .brand span {
+            color: #20c9b2;
+        }
+
+        .brand-subtitle {
+            color: #8291a8;
+            font-size: 10px;
+            letter-spacing: 2px;
+            margin-bottom: 38px;
+        }
+
+        .menu-label {
+            font-size: 10px;
+            color: #64748b;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            margin: 25px 0 12px 10px;
+        }
+
+        .menu a {
+            display: block;
+            text-decoration: none;
+            color: #94a3b8;
+            padding: 12px 13px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            font-size: 12px;
+            transition: .2s;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #123b43;
+            color: #35d6bd;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 35px 42px;
+            max-width: 1600px;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            gap: 15px;
+        }
+
+        .breadcrumb {
+            color: #8291a8;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 27px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .description {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 9px;
+            line-height: 1.7;
+        }
+
+        .status {
+            background: #123b34;
+            color: #4ade80;
+            border: 1px solid #17664f;
+            padding: 9px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin: 30px 0 16px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 17px;
+        }
+
+        .card {
+            background: #101d32;
+            border: 1px solid #1d304a;
+            border-radius: 13px;
+            padding: 21px;
+        }
+
+        .stat-label {
+            color: #91a0b5;
+            font-size: 11px;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 27px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .stat-unit {
+            font-size: 11px;
+            color: #71839c;
+            margin-top: 7px;
+        }
+
+        .chart-card {
+            background: #101d32;
+            border: 1px solid #1d304a;
+            border-radius: 13px;
+            padding: 22px;
+            margin-top: 18px;
+        }
+
+        .chart-heading {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .chart-description {
+            font-size: 11px;
+            color: #8291a8;
+            margin-bottom: 15px;
+        }
+
+        #mapeChart {
+            width: 100%;
+            height: 350px;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            min-width: 500px;
+        }
+
+        th {
+            text-align: left;
+            color: #8291a8;
+            font-weight: 600;
+            padding: 15px 12px;
+            border-bottom: 1px solid #263750;
+        }
+
+        td {
+            padding: 15px 12px;
+            border-bottom: 1px solid #1d304a;
+            color: #d7e1ee;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .category {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+        }
+
+        .very-good {
+            background: #123b34;
+            color: #4ade80;
+        }
+
+        .good {
+            background: #15344b;
+            color: #38bdf8;
+        }
+
+        .fair {
+            background: #44351b;
+            color: #fbbf24;
+        }
+
+        .poor {
+            background: #481f2a;
+            color: #fb7185;
+        }
+
+        .info-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: #10263a;
+            border: 1px solid #24506a;
+            border-radius: 12px;
+            line-height: 1.8;
+        }
+
+        .info-box h3 {
+            font-size: 13px;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .info-box p {
+            font-size: 12px;
+            color: #a9b9cc;
+        }
+
+        .footer {
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid #1d304a;
+            color: #64748b;
+            font-size: 10px;
+            text-align: center;
+        }
+
+        @media (max-width: 1000px) {
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+
+            .main {
+                margin-left: 0;
+                padding: 25px 18px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<aside class="sidebar">
+    <div class="brand">FISH<span>DYNAMICS</span></div>
+    <div class="brand-subtitle">NATIONAL FISH ANALYTICS</div>
+
+    <nav class="menu">
+        <div class="menu-label">MAIN MENU</div>
+        <a href="/">◈ Dashboard Overview</a>
+        <a href="/#historis">▤ Data Historis</a>
+        <a href="/#proyeksi">⌁ Proyeksi</a>
+        <a href="/#skenario">◉ Analisis Skenario</a>
+        <a href="/#simulasi">⚙ Simulation Center</a>
+
+        <div class="menu-label">RESEARCH</div>
+        <a href="/model">◇ Model Sistem</a>
+        <a href="/validasi" class="active">✓ Validasi Model</a>
+    </nav>
+</aside>
+
+<main class="main">
+
+    <div class="topbar">
+        <div>
+            <div class="breadcrumb">FishDynamics / Research / Validation</div>
+            <h1>Validasi Model</h1>
+            <p class="description">
+                Evaluasi tingkat kesalahan model prediksi menggunakan
+                Mean Absolute Percentage Error (MAPE).
+            </p>
+        </div>
+
+        <div class="status">● VALIDATION ANALYSIS</div>
+    </div>
+
+    <h2 class="section-title">Validation Overview</h2>
+
+    <section class="stats">
+
+        <div class="card">
+            <div class="stat-label">RATA-RATA MAPE</div>
+            <div class="stat-value">
+                {{ "%.2f"|format(statistik.rata_rata) }}%
+            </div>
+            <div class="stat-unit">Seluruh variabel</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">MAPE TERENDAH</div>
+            <div class="stat-value">
+                {{ "%.2f"|format(statistik.terendah) }}%
+            </div>
+            <div class="stat-unit">Kesalahan terkecil</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">MAPE TERTINGGI</div>
+            <div class="stat-value">
+                {{ "%.2f"|format(statistik.tertinggi) }}%
+            </div>
+            <div class="stat-unit">Kesalahan terbesar</div>
+        </div>
+
+        <div class="card">
+            <div class="stat-label">JUMLAH VARIABEL</div>
+            <div class="stat-value">
+                {{ statistik.jumlah_variabel }}
+            </div>
+            <div class="stat-unit">Variabel yang dievaluasi</div>
+        </div>
+
+    </section>
+
+    <h2 class="section-title">Visualisasi Hasil Validasi</h2>
+
+    <div class="chart-card">
+        <div class="chart-heading">Perbandingan Nilai MAPE</div>
+        <div class="chart-description">
+            Semakin rendah nilai MAPE, semakin kecil kesalahan prediksi relatif.
+        </div>
+        <div id="mapeChart"></div>
+    </div>
+
+    <h2 class="section-title">Detail Evaluasi Setiap Variabel</h2>
+
+    <div class="chart-card">
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>NO</th>
+                        <th>VARIABEL</th>
+                        <th>NILAI MAPE</th>
+                        <th>KATEGORI</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in hasil %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>{{ item.variabel }}</td>
+                        <td>{{ "%.2f"|format(item.mape) }}%</td>
+                        <td>
+                            {% if item.kategori == "Sangat Baik" %}
+                                <span class="category very-good">Sangat Baik</span>
+                            {% elif item.kategori == "Baik" %}
+                                <span class="category good">Baik</span>
+                            {% elif item.kategori == "Cukup" %}
+                                <span class="category fair">Cukup</span>
+                            {% else %}
+                                <span class="category poor">Kurang</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="info-box">
+        <h3>Interpretasi Hasil Validasi</h3>
+        <p>
+            Pengujian MAPE digunakan untuk mengukur rata-rata persentase
+            kesalahan antara nilai aktual dan nilai prediksi. Nilai MAPE
+            yang lebih kecil menunjukkan hasil prediksi yang lebih dekat
+            dengan data aktual.
+        </p>
+        <p style="margin-top:10px;">
+            Kategori interpretasi yang digunakan dalam aplikasi ini:
+            kurang dari 10% = Sangat Baik, 10% sampai kurang dari 20% = Baik,
+            20% sampai kurang dari 50% = Cukup, dan 50% atau lebih = Kurang.
+            Kategori tersebut merupakan pedoman indikatif, bukan batas
+            universal untuk semua jenis data.
+        </p>
+    </div>
+
+    <div class="info-box">
+        <h3>Catatan Metodologi</h3>
+        <p>
+            Validasi dilakukan menggunakan data pengujian tahun 2023 dan
+            2024. Jumlah periode pengujian yang terbatas membuat hasil ini
+            bersifat awal. Evaluasi MAPE mengukur kesalahan prediksi variabel,
+            bukan membuktikan bahwa keseluruhan struktur model sistem dinamik
+            telah tervalidasi secara empiris.
+        </p>
+    </div>
+
+    <div class="footer">
+        FISHDYNAMICS — NATIONAL FISH ANALYTICS<br>
+        Dynamic System Modelling Research
+    </div>
+
+</main>
+
+<script>
+    const labels = {{ grafik.variabel | tojson }};
+    const values = {{ grafik.mape | tojson }};
+
+    const trace = {
+        x: labels,
+        y: values,
+        type: "bar",
+        marker: {
+            color: "#20c9b2",
+            line: {
+                color: "#35d6bd",
+                width: 1
+            }
+        },
+        text: values.map(v => v.toFixed(2) + "%"),
+        textposition: "outside",
+        hovertemplate: "%{x}<br>MAPE: %{y:.2f}%<extra></extra>"
+    };
+
+    const layout = {
+        paper_bgcolor: "rgba(0,0,0,0)",
+        plot_bgcolor: "rgba(0,0,0,0)",
+        font: {
+            color: "#cbd5e1",
+            family: "Inter"
+        },
+        margin: {
+            l: 55,
+            r: 25,
+            t: 25,
+            b: 80
+        },
+        xaxis: {
+            tickangle: -20,
+            gridcolor: "#1d304a"
+        },
+        yaxis: {
+            title: "MAPE (%)",
+            rangemode: "tozero",
+            gridcolor: "#263750"
+        },
+        showlegend: false
+    };
+
+    Plotly.newPlot("mapeChart", [trace], layout, {
+        responsive: true,
+        displayModeBar: false
+    });
+</script>
+
+</body>
+</html>

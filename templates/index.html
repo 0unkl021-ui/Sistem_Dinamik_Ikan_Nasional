@@ -1,0 +1,653 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FishDynamics | National Fish Analytics</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:#e8f0fa;font-family:Inter,sans-serif}
+.sidebar{width:250px;height:100vh;position:fixed;left:0;top:0;padding:30px 20px;background:#0d1929;border-right:1px solid #1c3045;z-index:10}
+.brand{font-size:23px;font-weight:800;color:#38d9c3;margin-bottom:45px}
+.nav-link{color:#9aabc0;padding:13px 15px;margin-bottom:8px;border-radius:10px;text-decoration:none;display:block;transition:.2s}
+.nav-link:hover,.nav-link.active{background:#173044;color:#38d9c3}
+.main{margin-left:250px;padding:35px 45px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:35px}
+.muted{color:#8fa2b8}
+.hero{padding:45px;border-radius:20px;background:linear-gradient(120deg,#103b4b,#12304c,#172541);margin-bottom:35px;border:1px solid #28536b}
+.hero small{color:#4de0ca;font-weight:700;letter-spacing:2px}
+.hero h1{font-size:clamp(30px,4vw,48px);font-weight:800;margin:18px 0;line-height:1.2}
+.hero p{color:#bdccdc;max-width:650px}
+.section-title{font-weight:700;margin-bottom:7px}
+.kpi-card,.panel,.scenario-card{background:#111f31;border:1px solid #23364b;border-radius:16px}
+.kpi-card{padding:24px;height:100%}
+.kpi-icon{width:43px;height:43px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#173d4a;color:#42dbc5;font-size:21px;margin-bottom:20px}
+.kpi-label{color:#91a4ba;font-size:12px;font-weight:700;letter-spacing:.5px}
+.kpi-value{font-size:27px;font-weight:800;margin:9px 0}
+.panel{padding:25px;margin-top:22px}
+.chart{width:100%;min-height:350px}
+.scenario-card{padding:23px;height:100%}
+.scenario-number{color:#42dbc5;font-weight:800;font-size:13px}
+.scenario-card h5{margin-top:14px;font-weight:700}
+.scenario-card p{color:#9aabc0;font-size:13px}
+.tag{display:inline-block;padding:7px 12px;border-radius:20px;background:#173c49;color:#4de0ca;font-size:11px;font-weight:700}
+footer{margin-top:45px;padding:25px 0;border-top:1px solid #23364b;color:#8294aa;font-size:12px}
+.form-range::-webkit-slider-thumb{background:#38d9c3}
+.form-range::-moz-range-thumb{background:#38d9c3}
+.btn-info{background:#38d9c3;border-color:#38d9c3;color:#071522}
+.btn-info:hover{background:#65e9d5;border-color:#65e9d5;color:#071522}
+.table{--bs-table-bg:transparent;--bs-table-color:#dce7f3;--bs-table-border-color:#293d52}
+.table thead th{color:#42dbc5;font-size:12px}
+.table td{font-size:13px}
+.result-box{background:#142a3b;border:1px solid #28536b;border-radius:14px;padding:20px;height:100%}
+
+@media(max-width:900px){
+    .sidebar{display:none}
+    .main{margin-left:0;padding:22px}
+    .hero{padding:30px}
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+    <div class="brand">
+        <i class="bi bi-water"></i> FishDynamics
+    </div>
+
+    <small class="muted">WORKSPACE</small>
+
+    <a href="#overview" class="nav-link active">
+        <i class="bi bi-grid me-2"></i>Dashboard
+    </a>
+
+    <a href="#historis" class="nav-link">
+        <i class="bi bi-bar-chart me-2"></i>Data Historis
+    </a>
+
+    <a href="#proyeksi" class="nav-link">
+        <i class="bi bi-graph-up-arrow me-2"></i>Proyeksi
+    </a>
+
+    <a href="#skenario" class="nav-link">
+        <i class="bi bi-diagram-3 me-2"></i>Analisis Skenario
+    </a>
+
+    <a href="#simulasi" class="nav-link">
+        <i class="bi bi-sliders me-2"></i>Simulation Center
+    </a>
+
+    <a href="/model" class="nav-link">
+        <i class="bi bi-diagram-2 me-2"></i>Model Sistem
+    </a>
+
+    <a href="/validasi" class="nav-link">
+        <i class="bi bi-clipboard-data me-2"></i>Validasi Model
+    </a>
+
+    <a href="#metode" class="nav-link">
+        <i class="bi bi-cpu me-2"></i>Metodologi
+    </a>
+
+    <div style="position:absolute;bottom:30px;color:#8094aa;font-size:12px">
+        NATIONAL FISH ANALYTICS<br>
+        Indonesia · 2020–2035
+    </div>
+
+</aside>
+
+<main class="main">
+
+<!-- TOPBAR -->
+<div class="topbar" id="overview">
+
+    <div>
+        <h5 class="fw-bold mb-1">Dashboard Overview</h5>
+        <small class="muted">Monitoring sistem ketersediaan ikan nasional Indonesia.</small>
+    </div>
+
+    <div class="text-end">
+        <span class="tag">RESEARCHER</span>
+        <div class="mt-2 fw-semibold">Administrator</div>
+    </div>
+
+</div>
+
+<!-- HERO -->
+<section class="hero">
+
+    <small>NATIONAL FISH ANALYTICS</small>
+
+    <h1>
+        Memahami Masa Depan<br>
+        Ketersediaan Ikan Nasional.
+    </h1>
+
+    <p>
+        Analisis produksi tangkap, budidaya, konsumsi,
+        dan simulasi sistem dinamik perikanan Indonesia.
+    </p>
+
+    <a href="#historis" class="btn btn-info fw-bold mt-2">
+        Jelajahi Dashboard <i class="bi bi-arrow-right"></i>
+    </a>
+
+</section>
+
+<!-- RINGKASAN DATA -->
+<section class="mb-4">
+
+    <h4 class="section-title">Ringkasan Data</h4>
+    <p class="muted">Indikator utama penelitian perikanan nasional</p>
+
+    <div class="row g-3">
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="bi bi-fish"></i></div>
+                <div class="kpi-label">PRODUKSI TOTAL</div>
+                <div class="kpi-value">{{ "%.2f"|format(statistik.produksi/1000000) }} Jt</div>
+                <small class="muted">Ton · {{ statistik.tahun_terakhir }}</small>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="bi bi-water"></i></div>
+                <div class="kpi-label">PRODUKSI BUDIDAYA</div>
+                <div class="kpi-value">{{ "%.2f"|format(statistik.budidaya/1000000) }} Jt</div>
+                <small class="muted">Ton · {{ statistik.tahun_terakhir }}</small>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="bi bi-calendar-range"></i></div>
+                <div class="kpi-label">PROYEKSI</div>
+                <div class="kpi-value">{{ statistik.tahun_akhir }}</div>
+                <small class="muted">Tahun akhir proyeksi</small>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="kpi-card">
+                <div class="kpi-icon"><i class="bi bi-check-circle"></i></div>
+                <div class="kpi-label">RATA-RATA MAPE</div>
+                <div class="kpi-value">{{ "%.2f"|format(statistik.rata_rata_mape) }}%</div>
+                <small class="muted">Evaluasi regresi linear</small>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- HISTORIS -->
+<section id="historis" class="panel">
+
+    <h5 class="fw-bold">Tren Produksi Perikanan</h5>
+    <p class="muted">Produksi tangkap dan budidaya · 2020–2025</p>
+
+    <div id="chartHistoris" class="chart"></div>
+
+</section>
+
+<!-- PROYEKSI -->
+<section id="proyeksi" class="panel">
+
+    <h5 class="fw-bold">Proyeksi Neraca Ketersediaan Ikan</h5>
+    <p class="muted">Perbandingan baseline dan skenario budidaya · 2026–2035</p>
+
+    <div id="chartProyeksi" class="chart"></div>
+
+</section>
+
+<!-- SKENARIO -->
+<section id="skenario" class="panel">
+
+    <h5 class="fw-bold">Analisis Dampak Skenario</h5>
+    <p class="muted">Perbandingan neraca baseline, budidaya +5%, dan +10%</p>
+
+    <div id="chartSkenario" class="chart"></div>
+
+</section>
+
+<!-- SIMULATION CENTER -->
+<section id="simulasi" class="panel">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+            <span class="tag">INTERACTIVE SIMULATION</span>
+            <h4 class="fw-bold mt-3">Simulation Center</h4>
+            <p class="muted">
+                Uji dampak peningkatan produksi budidaya terhadap neraca ikan nasional.
+            </p>
+        </div>
+
+        <div class="text-end">
+            <small class="muted">SIMULATION PERIOD</small>
+            <h5 class="fw-bold">2026–2035</h5>
+        </div>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-4">
+
+            <div class="scenario-card">
+
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-sliders me-2"></i>Pengaturan Simulasi
+                </h6>
+
+                <label class="muted mb-2">Peningkatan produksi budidaya</label>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="muted">0%</small>
+                    <h2 class="fw-bold" id="growthValue" style="color:#42dbc5">15%</h2>
+                    <small class="muted">30%</small>
+                </div>
+
+                <input type="range" class="form-range" min="0" max="30" step="1" value="15" id="growthSlider">
+
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button class="btn btn-sm btn-outline-info" onclick="setGrowth(0)">0%</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="setGrowth(5)">5%</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="setGrowth(10)">10%</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="setGrowth(15)">15%</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="setGrowth(20)">20%</button>
+                    <button class="btn btn-sm btn-outline-info" onclick="setGrowth(30)">30%</button>
+                </div>
+
+                <hr style="border-color:#304358">
+
+                <small class="muted">
+                    Asumsi: variabel lain tetap mengikuti proyeksi baseline.
+                    Persentase diterapkan pada produksi budidaya hasil proyeksi.
+                </small>
+
+                <button class="btn btn-info w-100 fw-bold mt-4" onclick="downloadSimulation()">
+                    <i class="bi bi-download me-2"></i>Download Hasil CSV
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-8">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <div class="kpi-card">
+                        <div class="kpi-label">TAMBAHAN PRODUKSI 2026</div>
+                        <div class="kpi-value" id="extraProduction">--</div>
+                        <small class="muted">Juta ton</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="kpi-card">
+                        <div class="kpi-label">NERACA TAHUN 2035</div>
+                        <div class="kpi-value" id="finalBalance">--</div>
+                        <small class="muted" id="balanceStatus">Memuat simulasi...</small>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="scenario-card mt-3">
+                <h6 class="fw-bold">Grafik Hasil Simulasi</h6>
+                <p class="muted">Perbandingan kondisi baseline dan simulasi pilihan.</p>
+                <div id="chartSimulasi" style="height:350px"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="scenario-card mt-4">
+        <h6 class="fw-bold">Kesimpulan Simulasi</h6>
+        <p id="simulationConclusion" class="muted mb-0">Menyiapkan hasil analisis...</p>
+    </div>
+
+    <div class="scenario-card mt-4">
+
+        <h6 class="fw-bold mb-3">Tabel Hasil Simulasi Tahunan</h6>
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Tahun</th>
+                        <th>Baseline</th>
+                        <th>Tambahan Budidaya</th>
+                        <th>Neraca Simulasi</th>
+                    </tr>
+                </thead>
+
+                <tbody id="simulationTable">
+                    <tr>
+                        <td colspan="4" class="text-center muted">Memuat data...</td>
+                    </tr>
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <small class="muted">
+            Semua angka neraca dan tambahan produksi ditampilkan dalam juta ton.
+        </small>
+
+    </div>
+
+</section>
+
+<!-- METODOLOGI -->
+<section id="metode" class="mt-5">
+
+    <h4 class="section-title">Model Penelitian</h4>
+    <p class="muted">Metode analisis yang digunakan dalam penelitian</p>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="scenario-card">
+                <span class="scenario-number">01</span>
+                <h5>System Dynamics</h5>
+                <p>Conceptual model menggunakan Causal Loop Diagram dan Stock Flow Diagram.</p>
+                <span class="tag">CLD & SFD</span>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="scenario-card">
+                <span class="scenario-number">02</span>
+                <h5>Linear Regression</h5>
+                <p>Prediksi variabel perikanan nasional untuk periode 2026–2035.</p>
+                <span class="tag">FORECASTING</span>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="scenario-card">
+                <span class="scenario-number">03</span>
+                <h5>MAPE Validation</h5>
+                <p>Evaluasi akurasi prediksi menggunakan Mean Absolute Percentage Error.</p>
+                <span class="tag">MODEL EVALUATION</span>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    FishDynamics · National Fish Analytics<br>
+    Sistem Pemodelan dan Simulasi · Indonesia
+</footer>
+
+</main>
+
+<script>
+
+// DATA FLASK
+const historis = {{ grafik_historis | tojson }};
+const proyeksi = {{ grafik_proyeksi | tojson }};
+const skenario = {{ grafik_skenario | tojson }};
+
+// LAYOUT DASAR
+const layoutDasar = {
+    paper_bgcolor:'rgba(0,0,0,0)',
+    plot_bgcolor:'rgba(0,0,0,0)',
+    font:{color:'#a9bacd',family:'Inter'},
+    margin:{t:25,r:20,b:55,l:65},
+    legend:{orientation:'h',y:-0.2},
+    xaxis:{gridcolor:'#24374b'},
+    yaxis:{gridcolor:'#24374b'},
+    hovermode:'x unified',
+    autosize:true
+};
+
+// GRAFIK HISTORIS
+Plotly.newPlot('chartHistoris',[
+    {
+        x:historis.tahun,
+        y:historis.tangkap.map(v=>v/1000000),
+        name:'Produksi Tangkap',
+        type:'scatter',
+        mode:'lines+markers',
+        line:{width:3}
+    },
+    {
+        x:historis.tahun,
+        y:historis.budidaya.map(v=>v/1000000),
+        name:'Produksi Budidaya',
+        type:'scatter',
+        mode:'lines+markers',
+        line:{width:3}
+    }
+],{
+    ...layoutDasar,
+    yaxis:{title:'Produksi (juta ton)',gridcolor:'#24374b'}
+},{responsive:true});
+
+// GRAFIK PROYEKSI
+Plotly.newPlot('chartProyeksi',[
+    {
+        x:proyeksi.tahun,
+        y:proyeksi.baseline.map(v=>v/1000000),
+        name:'Baseline',
+        mode:'lines+markers',
+        type:'scatter'
+    },
+    {
+        x:proyeksi.tahun,
+        y:proyeksi.skenario_5.map(v=>v/1000000),
+        name:'Budidaya +5%',
+        mode:'lines+markers',
+        type:'scatter'
+    },
+    {
+        x:proyeksi.tahun,
+        y:proyeksi.skenario_10.map(v=>v/1000000),
+        name:'Budidaya +10%',
+        mode:'lines+markers',
+        type:'scatter'
+    }
+],{
+    ...layoutDasar,
+    yaxis:{title:'Neraca (juta ton)',gridcolor:'#24374b'}
+},{responsive:true});
+
+// GRAFIK SKENARIO
+Plotly.newPlot('chartSkenario',[
+    {
+        x:skenario.tahun,
+        y:skenario.baseline,
+        name:'Baseline',
+        type:'bar'
+    },
+    {
+        x:skenario.tahun,
+        y:skenario.skenario_5,
+        name:'Budidaya +5%',
+        type:'bar'
+    },
+    {
+        x:skenario.tahun,
+        y:skenario.skenario_10,
+        name:'Budidaya +10%',
+        type:'bar'
+    }
+],{
+    ...layoutDasar,
+    barmode:'group',
+    yaxis:{title:'Neraca (juta ton)',gridcolor:'#24374b'}
+},{responsive:true});
+
+// SIMULATION CENTER
+const slider = document.getElementById('growthSlider');
+let latestGrowth = 15;
+
+function setGrowth(value){
+    slider.value = value;
+    updateSimulation();
+}
+
+async function updateSimulation(){
+
+    const growth = Number(slider.value);
+    latestGrowth = growth;
+
+    document.getElementById('growthValue').innerText = growth + '%';
+    document.getElementById('simulationConclusion').innerText = 'Menghitung simulasi...';
+
+    try{
+
+        const response = await fetch(`/api/simulasi?growth=${growth}`);
+        const data = await response.json();
+
+        if(!response.ok){
+            throw new Error(data.error || 'Gagal mengambil data simulasi.');
+        }
+
+        document.getElementById('extraProduction').innerText =
+            data.tambahan_awal.toFixed(3);
+
+        document.getElementById('finalBalance').innerText =
+            data.neraca_akhir.toFixed(3);
+
+        document.getElementById('balanceStatus').innerText =
+            'Status neraca 2035: ' + data.status;
+
+        const difference =
+            data.neraca_akhir - data.baseline[data.baseline.length-1];
+
+        let conclusion =
+            `Dengan peningkatan budidaya sebesar ${growth}%, neraca tahun 2035 menjadi ${data.neraca_akhir.toFixed(3)} juta ton. `;
+
+        conclusion +=
+            `Terjadi perbaikan sebesar ${difference.toFixed(3)} juta ton dibandingkan baseline. `;
+
+        if(data.neraca_akhir >= 0){
+            conclusion += 'Dalam model ini, neraca mencapai surplus pada 2035.';
+        }else{
+            conclusion += 'Dalam model ini, neraca masih berada pada kondisi defisit pada 2035.';
+        }
+
+        conclusion +=
+            ' Hasil ini merupakan simulasi sederhana dengan variabel lain dianggap tetap.';
+
+        document.getElementById('simulationConclusion').innerText = conclusion;
+
+        Plotly.react('chartSimulasi',[
+            {
+                x:data.tahun,
+                y:data.baseline,
+                name:'Baseline',
+                type:'scatter',
+                mode:'lines+markers',
+                line:{width:3}
+            },
+            {
+                x:data.tahun,
+                y:data.simulasi,
+                name:`Simulasi +${growth}%`,
+                type:'scatter',
+                mode:'lines+markers',
+                line:{width:4}
+            }
+        ],{
+            ...layoutDasar,
+            title:{
+                text:`Dampak Peningkatan Budidaya ${growth}%`,
+                font:{color:'#e8f0fa',size:15}
+            },
+            yaxis:{
+                title:'Neraca (juta ton)',
+                gridcolor:'#24374b'
+            }
+        },{responsive:true});
+
+        const table = document.getElementById('simulationTable');
+        table.innerHTML = '';
+
+        data.tahun.forEach((year,index)=>{
+
+            const row = document.createElement('tr');
+
+            const values = [
+                year,
+                data.baseline[index].toFixed(3),
+                data.tambahan[index].toFixed(3),
+                data.simulasi[index].toFixed(3)
+            ];
+
+            values.forEach(value=>{
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.appendChild(cell);
+            });
+
+            table.appendChild(row);
+
+        });
+
+    }catch(error){
+
+        document.getElementById('simulationConclusion').innerText =
+            'Terjadi kesalahan: ' + error.message;
+
+    }
+}
+
+// DOWNLOAD SIMULASI
+function downloadSimulation(){
+    window.location.href = `/download-simulasi?growth=${latestGrowth}`;
+}
+
+// SLIDER
+slider.addEventListener('input',updateSimulation);
+
+// JALANKAN SIMULASI
+updateSimulation();
+
+// ACTIVE NAVIGATION
+document.querySelectorAll('.sidebar .nav-link').forEach(link=>{
+
+    link.addEventListener('click',function(){
+
+        if(this.getAttribute('href') !== '/model' &&
+           this.getAttribute('href') !== '/validasi'){
+
+            document.querySelectorAll('.sidebar .nav-link').forEach(item=>{
+                item.classList.remove('active');
+            });
+
+            this.classList.add('active');
+        }
+
+    });
+
+});
+
+</script>
+
+</body>
+</html>

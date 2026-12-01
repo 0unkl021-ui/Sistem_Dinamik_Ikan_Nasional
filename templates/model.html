@@ -1,0 +1,749 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Model Sistem Dinamik | National Fish Analytics</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0b1726;
+            --sidebar: #10243a;
+            --panel: #142a40;
+            --border: #29445c;
+            --teal: #42c6b2;
+            --text: #e8f0f7;
+            --muted: #9aafc2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+        }
+
+        .sidebar {
+            background: var(--sidebar);
+            min-height: 100vh;
+            padding: 28px 20px;
+            border-right: 1px solid var(--border);
+        }
+
+        .brand {
+            color: var(--teal);
+            font-weight: 800;
+            font-size: 18px;
+            margin-bottom: 40px;
+            letter-spacing: .5px;
+        }
+
+        .brand small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        .nav-link {
+            color: var(--muted);
+            padding: 13px 15px;
+            border-radius: 9px;
+            margin-bottom: 8px;
+            transition: .2s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: white;
+            background: #1c3b50;
+        }
+
+        .main {
+            padding: 35px;
+            max-width: 1600px;
+        }
+
+        .back-link {
+            color: var(--teal);
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .page-title {
+            font-size: 30px;
+            font-weight: 800;
+            margin-top: 25px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 26px;
+            margin-bottom: 24px;
+        }
+
+        .panel h4 {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.9;
+        }
+
+        .section-number {
+            color: var(--teal);
+            margin-right: 8px;
+        }
+
+        .diagram-wrapper {
+            background: #ffffff;
+            padding: 12px;
+            border-radius: 12px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .diagram {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+            cursor: zoom-in;
+            transition: .2s;
+        }
+
+        .diagram:hover {
+            opacity: .94;
+        }
+
+        .diagram-caption {
+            color: #aabbd0;
+            font-size: 11px;
+            text-align: center;
+            margin-top: 12px;
+        }
+
+        .variable-card {
+            background: #1b354b;
+            border: 1px solid #31536b;
+            border-radius: 12px;
+            padding: 20px;
+            height: 100%;
+        }
+
+        .variable-card i {
+            color: var(--teal);
+            font-size: 22px;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .variable-card h6 {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .variable-card p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .formula {
+            background: #0d1e30;
+            border: 1px solid #31536b;
+            border-radius: 10px;
+            padding: 17px;
+            margin-top: 12px;
+        }
+
+        .formula small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 8px;
+        }
+
+        .formula code {
+            color: var(--teal);
+            font-size: 13px;
+            font-weight: 600;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .note {
+            border-left: 4px solid #e8a838;
+            background: #263449;
+            padding: 18px;
+            border-radius: 8px;
+            color: #d6e0e9;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        .step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 18px;
+        }
+
+        .step-icon {
+            width: 35px;
+            height: 35px;
+            min-width: 35px;
+            border-radius: 10px;
+            background: #1b4550;
+            color: var(--teal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .step-content h6 {
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .step-content p {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        footer {
+            color: #71879b;
+            font-size: 11px;
+            text-align: center;
+            padding: 25px 0;
+        }
+
+        .modal-content {
+            background: #10243a;
+            border: 1px solid var(--border);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-body img {
+            width: 100%;
+            height: auto;
+            background: white;
+            border-radius: 8px;
+        }
+
+        @media(max-width: 991px) {
+            .sidebar {
+                min-height: auto;
+                padding: 18px;
+            }
+
+            .brand {
+                margin-bottom: 15px;
+            }
+
+            .main {
+                padding: 22px 15px;
+            }
+
+            .page-title {
+                font-size: 24px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- SIDEBAR -->
+        <aside class="col-lg-2 sidebar">
+
+            <div class="brand">
+                <i class="bi bi-water"></i> NATIONAL FISH
+                <small>ANALYTICS</small>
+            </div>
+
+            <nav>
+                <a href="/" class="nav-link">
+                    <i class="bi bi-grid me-2"></i>
+                    Dashboard
+                </a>
+
+                <a href="/model" class="nav-link active">
+                    <i class="bi bi-diagram-3 me-2"></i>
+                    Model Sistem
+                </a>
+            </nav>
+
+            <hr class="border-secondary mt-4">
+
+            <div class="text-secondary small">
+                RESEARCHER<br>
+                <strong class="text-light">System Modeling</strong>
+            </div>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="col-lg-10 main">
+
+            <a href="/" class="back-link">
+                <i class="bi bi-arrow-left"></i>
+                Kembali ke Dashboard
+            </a>
+
+            <h1 class="page-title">Model Sistem Dinamik</h1>
+
+            <p class="subtitle">
+                Memahami struktur hubungan variabel, aliran produksi,
+                konsumsi, dan simulasi ketersediaan ikan nasional Indonesia.
+            </p>
+
+            <!-- INTRODUCTION -->
+            <section class="panel">
+
+                <h4>
+                    <i class="bi bi-info-circle section-number"></i>
+                    Deskripsi Model
+                </h4>
+
+                <p class="description">
+                    Model sistem dinamik ini dikembangkan untuk menganalisis
+                    ketersediaan ikan nasional Indonesia berdasarkan produksi
+                    perikanan tangkap, produksi perikanan budidaya, aktivitas
+                    ekspor dan impor, konsumsi ikan per kapita, serta jumlah
+                    penduduk.
+                </p>
+
+                <p class="description mb-0">
+                    Model menggunakan data historis periode 2020–2025
+                    dan proyeksi 2026–2035. Analisis skenario dilakukan
+                    dengan meningkatkan produksi budidaya untuk melihat
+                    perubahan neraca ketersediaan ikan.
+                </p>
+
+            </section>
+
+            <!-- CLD -->
+            <section class="panel">
+
+                <h4>
+                    <i class="bi bi-diagram-3 section-number"></i>
+                    01. Causal Loop Diagram (CLD)
+                </h4>
+
+                <p class="description">
+                    Causal Loop Diagram menggambarkan hubungan sebab-akibat
+                    antarvariabel dalam sistem perikanan nasional. Tanda
+                    positif (+) menunjukkan hubungan searah, sedangkan
+                    tanda negatif (-) menunjukkan hubungan berlawanan arah.
+                </p>
+
+                <div class="diagram-wrapper">
+
+                    <img
+                        src="{{ url_for('static', filename='img/CLD_Ketersediaan_Ikan_Nasional.png') }}"
+                        alt="Causal Loop Diagram Ketersediaan Ikan Nasional"
+                        class="diagram"
+                        data-bs-toggle="modal"
+                        data-bs-target="#cldModal"
+                    >
+
+                </div>
+
+                <p class="diagram-caption">
+                    Klik gambar untuk memperbesar diagram CLD.
+                </p>
+
+                <div class="mt-4">
+
+                    <h6 class="fw-bold mb-3">Interpretasi CLD</h6>
+
+                    <p class="description">
+                        Produksi ikan tangkap dan budidaya berkontribusi
+                        terhadap produksi ikan total. Produksi total bersama
+                        impor meningkatkan ketersediaan ikan, sedangkan
+                        ekspor mengurangi jumlah yang tersedia untuk kebutuhan
+                        domestik.
+                    </p>
+
+                    <p class="description mb-0">
+                        Jumlah penduduk dan konsumsi per kapita menentukan
+                        konsumsi total. Perbedaan antara ketersediaan dan
+                        konsumsi total menghasilkan neraca ketersediaan.
+                        Peningkatan produksi budidaya diuji sebagai skenario
+                        kebijakan dalam model.
+                    </p>
+
+                </div>
+
+            </section>
+
+            <!-- SFD -->
+            <section class="panel">
+
+                <h4>
+                    <i class="bi bi-bezier2 section-number"></i>
+                    02. Stock Flow Diagram (SFD)
+                </h4>
+
+                <p class="description">
+                    Diagram ini menunjukkan alur perhitungan produksi,
+                    ketersediaan, konsumsi, dan neraca ikan pada setiap tahun.
+                </p>
+
+                <div class="diagram-wrapper">
+
+                    <img
+                        src="{{ url_for('static', filename='img/SFD_Alur_Ketersediaan_Ikan_Nasional.png') }}"
+                        alt="Diagram Alur Ketersediaan Ikan Nasional"
+                        class="diagram"
+                        data-bs-toggle="modal"
+                        data-bs-target="#sfdModal"
+                    >
+
+                </div>
+
+                <p class="diagram-caption">
+                    Klik gambar untuk memperbesar diagram SFD.
+                </p>
+
+                <div class="mt-4">
+
+                    <h6 class="fw-bold mb-3">Alur Perhitungan</h6>
+
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="bi bi-fish"></i>
+                        </div>
+                        <div class="step-content">
+                            <h6>Produksi Ikan</h6>
+                            <p>
+                                Produksi tangkap dan budidaya dijumlahkan
+                                menjadi produksi ikan total.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="bi bi-arrow-left-right"></i>
+                        </div>
+                        <div class="step-content">
+                            <h6>Ketersediaan Ikan</h6>
+                            <p>
+                                Produksi total ditambah impor dan dikurangi
+                                ekspor untuk menghitung ketersediaan tahunan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <div class="step-content">
+                            <h6>Konsumsi Total</h6>
+                            <p>
+                                Konsumsi per kapita dikalikan dengan jumlah
+                                penduduk untuk memperoleh konsumsi total.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="bi bi-calculator"></i>
+                        </div>
+                        <div class="step-content">
+                            <h6>Neraca Ketersediaan</h6>
+                            <p>
+                                Ketersediaan tahunan dikurangi konsumsi total
+                                untuk menghasilkan neraca ketersediaan ikan.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- VARIABLES -->
+            <section class="panel">
+
+                <h4>
+                    <i class="bi bi-collection section-number"></i>
+                    03. Variabel Model
+                </h4>
+
+                <p class="description">
+                    Variabel utama yang digunakan dalam penelitian.
+                </p>
+
+                <div class="row g-3 mt-2">
+
+                    <div class="col-md-4">
+                        <div class="variable-card">
+                            <i class="bi bi-water"></i>
+                            <h6>Produksi Tangkap</h6>
+                            <p>
+                                Jumlah ikan yang dihasilkan dari kegiatan
+                                penangkapan ikan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="variable-card">
+                            <i class="bi bi-fish"></i>
+                            <h6>Produksi Budidaya</h6>
+                            <p>
+                                Jumlah ikan yang dihasilkan melalui kegiatan
+                                pembudidayaan ikan.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="variable-card">
+                            <i class="bi bi-box-arrow-in-down"></i>
+                            <h6>Impor</h6>
+                            <p>
+                                Jumlah ikan yang masuk dari perdagangan
+                                internasional.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="variable-card">
+                            <i class="bi bi-box-arrow-up"></i>
+                            <h6>Ekspor</h6>
+                            <p>
+                                Jumlah ikan yang dikirim ke luar negeri.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="variable-card">
+                            <i class="bi bi-basket"></i>
+                            <h6>Konsumsi per Kapita</h6>
+                            <p>
+                                Rata-rata konsumsi ikan setiap penduduk
+                                dalam satu tahun.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="variable-card">
+                            <i class="bi bi-people"></i>
+                            <h6>Jumlah Penduduk</h6>
+                            <p>
+                                Jumlah penduduk sebagai dasar perhitungan
+                                konsumsi total.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- EQUATIONS -->
+            <section class="panel">
+
+                <h4>
+                    <i class="bi bi-calculator section-number"></i>
+                    04. Persamaan Matematis
+                </h4>
+
+                <p class="description">
+                    Persamaan yang digunakan dalam perhitungan model
+                    ketersediaan ikan nasional.
+                </p>
+
+                <div class="formula">
+                    <small>01 — PRODUKSI TOTAL</small>
+                    <code>
+                        Produksi Total = Produksi Tangkap + Produksi Budidaya
+                    </code>
+                </div>
+
+                <div class="formula">
+                    <small>02 — KETERSEDIAAN</small>
+                    <code>
+                        Ketersediaan = Produksi Total + Impor - Ekspor
+                    </code>
+                </div>
+
+                <div class="formula">
+                    <small>03 — KONSUMSI TOTAL</small>
+                    <code>
+                        Konsumsi Total (ton) = Konsumsi per Kapita
+                        (kg/kapita/tahun) × Penduduk (ribu jiwa)
+                    </code>
+                </div>
+
+                <div class="formula">
+                    <small>04 — NERACA KETERSEDIAAN</small>
+                    <code>
+                        Neraca = Ketersediaan - Konsumsi Total
+                    </code>
+                </div>
+
+                <div class="formula">
+                    <small>05 — TAMBAHAN BUDIDAYA</small>
+                    <code>
+                        Tambahan Budidaya = Budidaya Baseline × Persentase Skenario
+                    </code>
+                </div>
+
+                <div class="formula">
+                    <small>06 — NERACA SIMULASI</small>
+                    <code>
+                        Neraca Simulasi = Neraca Baseline + Tambahan Budidaya
+                    </code>
+                </div>
+
+            </section>
+
+            <!-- ASSUMPTIONS -->
+            <section class="panel">
+
+                <h4>
+                    <i class="bi bi-shield-check section-number"></i>
+                    05. Asumsi dan Batasan Model
+                </h4>
+
+                <div class="note">
+                    <strong>Catatan metodologis:</strong>
+                    Model ini menggunakan pendekatan neraca ketersediaan
+                    tahunan dan simulasi sensitivitas peningkatan budidaya.
+                    Hasilnya bukan pengukuran langsung stok fisik ikan
+                    di laut maupun persediaan ikan yang terakumulasi.
+                </div>
+
+                <ul class="description mt-4">
+                    <li>
+                        Data historis yang digunakan mencakup periode
+                        2020–2025.
+                    </li>
+                    <li>
+                        Proyeksi variabel dilakukan menggunakan metode
+                        regresi linear.
+                    </li>
+                    <li>
+                        Skenario peningkatan budidaya diterapkan terhadap
+                        nilai baseline hasil proyeksi.
+                    </li>
+                    <li>
+                        Variabel lain tetap mengikuti nilai proyeksi
+                        baseline ketika skenario budidaya diubah.
+                    </li>
+                    <li>
+                        Data konsumsi dan jumlah penduduk tahun 2025
+                        tidak tersedia dalam dataset yang digunakan.
+                    </li>
+                    <li>
+                        Hasil simulasi merupakan gambaran berdasarkan
+                        asumsi model, bukan kepastian kondisi masa depan.
+                    </li>
+                </ul>
+
+            </section>
+
+            <footer>
+                NATIONAL FISH ANALYTICS © 2026
+                <br>
+                Sistem Dinamik Ketersediaan Ikan Nasional Indonesia
+            </footer>
+
+        </main>
+    </div>
+</div>
+
+<!-- MODAL CLD -->
+<div class="modal fade" id="cldModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Causal Loop Diagram</h5>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <img
+                    src="{{ url_for('static', filename='img/CLD_Ketersediaan_Ikan_Nasional.png') }}"
+                    alt="CLD"
+                >
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<!-- MODAL SFD -->
+<div class="modal fade" id="sfdModal" tabindex="-1">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Stock Flow Diagram</h5>
+                <button type="button" class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <img
+                    src="{{ url_for('static', filename='img/SFD_Alur_Ketersediaan_Ikan_Nasional.png') }}"
+                    alt="SFD"
+                >
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
